@@ -2,7 +2,6 @@ package com.proyecto.back_movil2.config;
 
 import com.proyecto.back_movil2.Jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -34,6 +33,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         authRequest -> authRequest
                                 .requestMatchers("/auth/**").permitAll()
+                                .requestMatchers("/places/**").permitAll()
                                 .anyRequest().authenticated()
                 )
                 .sessionManagement(sessionManager->

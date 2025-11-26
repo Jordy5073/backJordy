@@ -18,15 +18,15 @@ public class Place {
     Integer id;
 
     @Column(nullable = false)
-    String name;
-    String description;
-    String provincia;
-    String city;
-    String typePlace;
+    String nombre;
+    String categoria;
+    String direccion;
+    Integer calificacion;
+    String fotoUrl;
 
-    @Column(columnDefinition = "TEXT")
-    String picture;
-    String schedules;
-    String price;
+    String descripcion;
+    Double latitud;
+    Double longitud;
+    String contacto;
 
 }

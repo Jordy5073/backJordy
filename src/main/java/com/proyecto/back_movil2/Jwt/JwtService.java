@@ -1,6 +1,5 @@
 package com.proyecto.back_movil2.Jwt;
 
-import com.proyecto.back_movil2.model.entities.User;
 import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;

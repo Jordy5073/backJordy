@@ -18,8 +18,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
-
-
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -28,39 +26,56 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final UserDetailsService userDetailsService;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
 
         final String token = getTokenFromRequest(request);
         final String username;
-        if(token == null)
-        {
-            filterChain.doFilter(request,response);
+        if (token == null) {
+            filterChain.doFilter(request, response);
             return;
         }
         username = jwtService.getUsernameFromToken(token);
 
-        if(username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-            if(jwtService.isTokenValid(token,userDetails)){
+            if (jwtService.isTokenValid(token, userDetails)) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         userDetails,
                         null,
                         userDetails.getAuthorities());
-                authToken.setDetails( new WebAuthenticationDetailsSource().buildDetails(request));
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
 
         }
-        filterChain.doFilter(request,response);
+        filterChain.doFilter(request, response);
     }
 
-    private String getTokenFromRequest(HttpServletRequest request)
-    {
-        //con esto encontramos la propiedad de autenticacion
+    private String getTokenFromRequest(HttpServletRequest request) {
+        // con esto encontramos la propiedad de autenticacion
         final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if(StringUtils.hasText(authHeader) && authHeader.contains("Bearer ")){
+        if (StringUtils.hasText(authHeader) && authHeader.contains("Bearer ")) {
             return authHeader.substring(7);
         }
         return null;
     }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        System.out.println(">>> PATH RECIBIDO: " + request.getRequestURI());
+
+
+        // Excluir todas las rutas públicas
+        if (path.startsWith("/auth")
+                || path.startsWith("/places")
+                || path.contains("/places/show")
+                || path.contains("places/show")) {
+            return true;
+        }
+
+        return false;
+    }
+
 }
